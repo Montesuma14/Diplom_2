@@ -31,7 +31,6 @@ public class LoginTests {
         });
     }
 
-
     @Test
     @DisplayName("Успешная авторизация пользователя")
     @Description("Проверка успешной авторизации существующего пользователя")
@@ -42,7 +41,6 @@ public class LoginTests {
                 "TestUser"
         );
 
-        // Создаём пользователя
         Response createResponse = UserSteps.sendPostRequestUser(user);
 
         UserSteps.compareRequestStatusCode(createResponse, 200);
@@ -50,7 +48,6 @@ public class LoginTests {
 
         accessToken = createResponse.jsonPath().getString("accessToken");
 
-        // Авторизуемся под созданным пользователем
         Response loginResponse = UserSteps.sendPostRequestUserLogin(user);
 
         UserSteps.compareRequestStatusCode(loginResponse, 200);
@@ -63,7 +60,6 @@ public class LoginTests {
                 .body("refreshToken", notNullValue());
     }
 
-
     @Test
     @DisplayName("Авторизация с неверным паролем")
     @Description("Проверка невозможности авторизации с неверным паролем")
@@ -74,7 +70,6 @@ public class LoginTests {
                 "TestUser"
         );
 
-        // Регистрируем пользователя
         Response createResponse = UserSteps.sendPostRequestUser(user);
 
         accessToken = createResponse.jsonPath().getString("accessToken");
@@ -82,13 +77,11 @@ public class LoginTests {
         UserSteps.compareRequestStatusCode(createResponse, 200);
         UserSteps.compareRequestSuccess(createResponse);
 
-        // Создаём объект с тем же email, но неверным паролем
         User incorrectUser = new User(
                 user.getEmail(),
                 "wrongPassword"
         );
 
-        // Пытаемся авторизоваться
         Response loginResponse = UserSteps.sendPostRequestUserLogin(incorrectUser);
 
         UserSteps.compareRequestStatusCode(loginResponse, 401);
@@ -97,8 +90,6 @@ public class LoginTests {
                 "email or password are incorrect"
         );
     }
-
-
 
     @After
     public void tearDown() {

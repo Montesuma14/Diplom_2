@@ -36,8 +36,6 @@ public class CreateOrderTests {
         });
     }
 
-
-    // Создание пользователя для авторизованных запросов
     private void createAuthorizedUser() {
         User user = new User(
                 User.generateRandomEmail(),
@@ -52,7 +50,6 @@ public class CreateOrderTests {
         UserSteps.compareRequestStatusCode(response, 200);
         UserSteps.compareRequestSuccess(response);
     }
-
 
     private List<String> getIngredientsIds() {
         Response response = IngredientsSteps.sendGetRequestIngredients();
@@ -72,15 +69,11 @@ public class CreateOrderTests {
     @Description("Проверка создания заказа с авторизацией и ингредиентами")
     public void createOrderWithAuthorizationAndIngredients() {
 
-
         createAuthorizedUser();
-
 
         List<String> ingredientsIds = getIngredientsIds();
 
-
         Order order = new Order(ingredientsIds);
-
 
         Response response = OrderSteps.sendPostRequestOrder(
                 order,
@@ -99,11 +92,9 @@ public class CreateOrderTests {
     @Description("Проверка невозможности создания заказа без авторизации")
     public void createOrderWithoutAuthorization() {
 
-
         List<String> ingredientsIds = getIngredientsIds();
 
         Order order = new Order(ingredientsIds);
-
 
         Response response =
                 OrderSteps.sendPostRequestOrderWithoutAuthorization(order);
@@ -120,9 +111,7 @@ public class CreateOrderTests {
     @Description("Проверка невозможности создания заказа без ингредиентов")
     public void createOrderWithoutIngredients() {
 
-
         createAuthorizedUser();
-
 
         Order order = new Order(new ArrayList<>());
 
@@ -143,10 +132,8 @@ public class CreateOrderTests {
     @Description("Проверка невозможности создания заказа с неверным хешем ингредиента")
     public void createOrderWithInvalidIngredientHash() {
 
-        // Создаём авторизованного пользователя
         createAuthorizedUser();
 
-        // Передаём несуществующий ID ингредиента
         List<String> ingredientsIds = new ArrayList<>();
         ingredientsIds.add("invalid-ingredient-id");
 

@@ -33,7 +33,6 @@ public class CreateUserTests {
         });
     }
 
-
     @Test
     @DisplayName("Успешное создание пользователя")
     @Description("Проверка успешного создания нового пользователя")
@@ -47,7 +46,6 @@ public class CreateUserTests {
 
         Response response = UserSteps.sendPostRequestUser(user);
 
-        // Сохраняем токен для последующего удаления пользователя
         accessToken = response.jsonPath().getString("accessToken");
 
         if (accessToken != null) {
@@ -72,7 +70,6 @@ public class CreateUserTests {
                 "TestUser"
         );
 
-        // Регистрируем пользователя первый раз
         Response firstResponse = UserSteps.sendPostRequestUser(user);
 
         accessToken = firstResponse.jsonPath().getString("accessToken");
@@ -83,7 +80,6 @@ public class CreateUserTests {
         UserSteps.compareRequestStatusCode(firstResponse, 200);
         UserSteps.compareRequestSuccess(firstResponse);
 
-        // Пытаемся зарегистрировать того же пользователя повторно
         Response secondResponse = UserSteps.sendPostRequestUser(user);
 
         UserSteps.compareRequestStatusCode(secondResponse, 403);
@@ -110,7 +106,6 @@ public class CreateUserTests {
                 "Email, password and name are required fields"
         );
     }
-
 
     @Test
     @DisplayName("Создание пользователя без email")
@@ -160,7 +155,6 @@ public class CreateUserTests {
                 "Email, password and name are required fields"
         );
     }
-
 
     @After
     public void tearDown() {
