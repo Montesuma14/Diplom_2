@@ -11,6 +11,8 @@ import org.junit.Test;
 import steps.UserSteps;
 import support.User;
 
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.apache.http.HttpStatus.SC_FORBIDDEN;
 import static org.hamcrest.Matchers.equalTo;
 
 public class CreateUserTests {
@@ -52,7 +54,7 @@ public class CreateUserTests {
             isUserCreated = true;
         }
 
-        UserSteps.compareRequestStatusCode(response, 200);
+        UserSteps.compareRequestStatusCode(response, SC_OK);
         UserSteps.compareRequestSuccess(response);
 
         response.then()
@@ -77,12 +79,12 @@ public class CreateUserTests {
             isUserCreated = true;
         }
 
-        UserSteps.compareRequestStatusCode(firstResponse, 200);
+        UserSteps.compareRequestStatusCode(firstResponse, SC_OK);
         UserSteps.compareRequestSuccess(firstResponse);
 
         Response secondResponse = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(secondResponse, 403);
+        UserSteps.compareRequestStatusCode(secondResponse, SC_FORBIDDEN);
         UserSteps.compareRequestErrorMessageText(
                 secondResponse,
                 "User already exists"
@@ -100,7 +102,7 @@ public class CreateUserTests {
 
         Response response = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(response, 403);
+        UserSteps.compareRequestStatusCode(response, SC_FORBIDDEN);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "Email, password and name are required fields"
@@ -117,7 +119,7 @@ public class CreateUserTests {
 
         Response response = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(response, 403);
+        UserSteps.compareRequestStatusCode(response, SC_FORBIDDEN);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "Email, password and name are required fields"
@@ -134,7 +136,7 @@ public class CreateUserTests {
 
         Response response = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(response, 403);
+        UserSteps.compareRequestStatusCode(response, SC_FORBIDDEN);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "Email, password and name are required fields"
@@ -149,7 +151,7 @@ public class CreateUserTests {
 
         Response response = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(response, 403);
+        UserSteps.compareRequestStatusCode(response, SC_FORBIDDEN);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "Email, password and name are required fields"

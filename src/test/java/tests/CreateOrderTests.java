@@ -16,6 +16,10 @@ import support.User;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
+import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
+import static org.apache.http.HttpStatus.SC_INTERNAL_SERVER_ERROR;
 import static org.hamcrest.Matchers.notNullValue;
 
 public class CreateOrderTests {
@@ -47,14 +51,14 @@ public class CreateOrderTests {
 
         accessToken = response.jsonPath().getString("accessToken");
 
-        UserSteps.compareRequestStatusCode(response, 200);
+        UserSteps.compareRequestStatusCode(response, SC_OK);
         UserSteps.compareRequestSuccess(response);
     }
 
     private List<String> getIngredientsIds() {
         Response response = IngredientsSteps.sendGetRequestIngredients();
 
-        UserSteps.compareRequestStatusCode(response, 200);
+        UserSteps.compareRequestStatusCode(response, SC_OK);
         UserSteps.compareRequestSuccess(response);
 
         List<String> ingredientsIds = new ArrayList<>();
@@ -80,7 +84,7 @@ public class CreateOrderTests {
                 accessToken
         );
 
-        UserSteps.compareRequestStatusCode(response, 200);
+        UserSteps.compareRequestStatusCode(response, SC_OK);
         UserSteps.compareRequestSuccess(response);
 
         response.then()
@@ -99,7 +103,7 @@ public class CreateOrderTests {
         Response response =
                 OrderSteps.sendPostRequestOrderWithoutAuthorization(order);
 
-        UserSteps.compareRequestStatusCode(response, 401);
+        UserSteps.compareRequestStatusCode(response, SC_UNAUTHORIZED);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "You should be authorised"
@@ -120,7 +124,7 @@ public class CreateOrderTests {
                 accessToken
         );
 
-        UserSteps.compareRequestStatusCode(response, 400);
+        UserSteps.compareRequestStatusCode(response, SC_BAD_REQUEST);
         UserSteps.compareRequestErrorMessageText(
                 response,
                 "Ingredient ids must be provided"
@@ -144,7 +148,7 @@ public class CreateOrderTests {
                 accessToken
         );
 
-        UserSteps.compareRequestStatusCode(response, 500);
+        UserSteps.compareRequestStatusCode(response, SC_INTERNAL_SERVER_ERROR);
     }
 
     @After

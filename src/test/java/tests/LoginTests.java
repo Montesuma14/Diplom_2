@@ -10,6 +10,8 @@ import org.junit.Test;
 import steps.UserSteps;
 import support.User;
 
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -43,14 +45,14 @@ public class LoginTests {
 
         Response createResponse = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(createResponse, 200);
+        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
         UserSteps.compareRequestSuccess(createResponse);
 
         accessToken = createResponse.jsonPath().getString("accessToken");
 
         Response loginResponse = UserSteps.sendPostRequestUserLogin(user);
 
-        UserSteps.compareRequestStatusCode(loginResponse, 200);
+        UserSteps.compareRequestStatusCode(loginResponse, SC_OK);
         UserSteps.compareRequestSuccess(loginResponse);
 
         loginResponse.then()
@@ -74,7 +76,7 @@ public class LoginTests {
 
         accessToken = createResponse.jsonPath().getString("accessToken");
 
-        UserSteps.compareRequestStatusCode(createResponse, 200);
+        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
         UserSteps.compareRequestSuccess(createResponse);
 
         User incorrectUser = new User(
@@ -84,7 +86,38 @@ public class LoginTests {
 
         Response loginResponse = UserSteps.sendPostRequestUserLogin(incorrectUser);
 
-        UserSteps.compareRequestStatusCode(loginResponse, 401);
+        UserSteps.compareRequestStatusCode(loginResponse, SC_UNAUTHORIZED);
+        UserSteps.compareRequestErrorMessageText(
+                loginResponse,
+                "email or password are incorrect"
+        );
+    }
+
+    @Test
+    @DisplayName("Авторизация с неверным email")
+    @Description("Проверка невозможности авторизации с неверным email")
+    public void loginWithIncorrectEmail() {
+        User user = new User(
+                User.generateRandomEmail(),
+                "password123",
+                "TestUser"
+        );
+
+        Response createResponse = UserSteps.sendPostRequestUser(user);
+
+        accessToken = createResponse.jsonPath().getString("accessToken");
+
+        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
+        UserSteps.compareRequestSuccess(createResponse);
+
+        User incorrectUser = new User(
+                User.generateRandomEmail(),
+                user.getPassword()
+        );
+
+        Response loginResponse = UserSteps.sendPostRequestUserLogin(incorrectUser);
+
+        UserSteps.compareRequestStatusCode(loginResponse, SC_UNAUTHORIZED);
         UserSteps.compareRequestErrorMessageText(
                 loginResponse,
                 "email or password are incorrect"
