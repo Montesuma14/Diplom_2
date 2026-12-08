@@ -17,6 +17,7 @@ import static org.hamcrest.Matchers.notNullValue;
 
 public class LoginTests {
     private String accessToken;
+    private User user;
 
     @Before
     public void setUpAllureSuite() {
@@ -33,11 +34,9 @@ public class LoginTests {
         });
     }
 
-    @Test
-    @DisplayName("Успешная авторизация пользователя")
-    @Description("Проверка успешной авторизации существующего пользователя")
-    public void loginExistingUser() {
-        User user = new User(
+    @Before
+    public void createTestUser() {
+        user = new User(
                 User.generateRandomEmail(),
                 "password123",
                 "TestUser"
@@ -45,11 +44,16 @@ public class LoginTests {
 
         Response createResponse = UserSteps.sendPostRequestUser(user);
 
-        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
-        UserSteps.compareRequestSuccess(createResponse);
-
         accessToken = createResponse.jsonPath().getString("accessToken");
 
+        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
+        UserSteps.compareRequestSuccess(createResponse);
+    }
+
+    @Test
+    @DisplayName("Успешная авторизация пользователя")
+    @Description("Проверка успешной авторизации существующего пользователя")
+    public void loginExistingUser() {
         Response loginResponse = UserSteps.sendPostRequestUserLogin(user);
 
         UserSteps.compareRequestStatusCode(loginResponse, SC_OK);
@@ -66,19 +70,6 @@ public class LoginTests {
     @DisplayName("Авторизация с неверным паролем")
     @Description("Проверка невозможности авторизации с неверным паролем")
     public void loginWithIncorrectPassword() {
-        User user = new User(
-                User.generateRandomEmail(),
-                "password123",
-                "TestUser"
-        );
-
-        Response createResponse = UserSteps.sendPostRequestUser(user);
-
-        accessToken = createResponse.jsonPath().getString("accessToken");
-
-        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
-        UserSteps.compareRequestSuccess(createResponse);
-
         User incorrectUser = new User(
                 user.getEmail(),
                 "wrongPassword"
@@ -97,19 +88,6 @@ public class LoginTests {
     @DisplayName("Авторизация с неверным email")
     @Description("Проверка невозможности авторизации с неверным email")
     public void loginWithIncorrectEmail() {
-        User user = new User(
-                User.generateRandomEmail(),
-                "password123",
-                "TestUser"
-        );
-
-        Response createResponse = UserSteps.sendPostRequestUser(user);
-
-        accessToken = createResponse.jsonPath().getString("accessToken");
-
-        UserSteps.compareRequestStatusCode(createResponse, SC_OK);
-        UserSteps.compareRequestSuccess(createResponse);
-
         User incorrectUser = new User(
                 User.generateRandomEmail(),
                 user.getPassword()

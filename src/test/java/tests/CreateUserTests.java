@@ -3,11 +3,14 @@ package tests;
 
 import io.qameta.allure.Description;
 import io.qameta.allure.Allure;
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 import steps.UserSteps;
 import support.User;
 
@@ -19,6 +22,10 @@ public class CreateUserTests {
 
     private String accessToken;
     private boolean isUserCreated = false;
+    private User user;
+
+    @Rule
+    public TestName testName = new TestName();
 
     @Before
     public void setUpAllureSuite() {
@@ -33,6 +40,32 @@ public class CreateUserTests {
                             .setValue("Создание пользователя")
             );
         });
+    }
+
+    @Before
+    public void setUp() {
+        if ("createAlreadyRegisteredUser".equals(testName.getMethodName())) {
+            createTestUser();
+        }
+    }
+
+    @Step("Создание тестового пользователя")
+    private void createTestUser() {
+        user = new User(
+                User.generateRandomEmail(),
+                "password123",
+                "TestUser"
+        );
+
+        Response firstResponse = UserSteps.sendPostRequestUser(user);
+
+        accessToken = firstResponse.jsonPath().getString("accessToken");
+        if (accessToken != null) {
+            isUserCreated = true;
+        }
+
+        UserSteps.compareRequestStatusCode(firstResponse, SC_OK);
+        UserSteps.compareRequestSuccess(firstResponse);
     }
 
     @Test
@@ -66,22 +99,6 @@ public class CreateUserTests {
     @DisplayName("Создание уже зарегистрированного пользователя")
     @Description("Проверка невозможности создания уже зарегистрированного пользователя")
     public void createAlreadyRegisteredUser() {
-        User user = new User(
-                User.generateRandomEmail(),
-                "password123",
-                "TestUser"
-        );
-
-        Response firstResponse = UserSteps.sendPostRequestUser(user);
-
-        accessToken = firstResponse.jsonPath().getString("accessToken");
-        if (accessToken != null) {
-            isUserCreated = true;
-        }
-
-        UserSteps.compareRequestStatusCode(firstResponse, SC_OK);
-        UserSteps.compareRequestSuccess(firstResponse);
-
         Response secondResponse = UserSteps.sendPostRequestUser(user);
 
         UserSteps.compareRequestStatusCode(secondResponse, SC_FORBIDDEN);

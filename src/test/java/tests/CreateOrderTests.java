@@ -2,11 +2,14 @@ package tests;
 
 import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 import steps.IngredientsSteps;
 import steps.OrderSteps;
 import steps.UserSteps;
@@ -25,6 +28,9 @@ import static org.hamcrest.Matchers.notNullValue;
 public class CreateOrderTests {
     private String accessToken;
 
+    @Rule
+    public TestName testName = new TestName();
+
     @Before
     public void setUpAllureSuite() {
         Allure.getLifecycle().updateTestCase(result -> {
@@ -40,6 +46,14 @@ public class CreateOrderTests {
         });
     }
 
+    @Before
+    public void setUp() {
+        if (!"createOrderWithoutAuthorization".equals(testName.getMethodName())) {
+            createAuthorizedUser();
+        }
+    }
+
+    @Step("Создание авторизованного пользователя")
     private void createAuthorizedUser() {
         User user = new User(
                 User.generateRandomEmail(),
@@ -55,6 +69,7 @@ public class CreateOrderTests {
         UserSteps.compareRequestSuccess(response);
     }
 
+    @Step("Получение идентификаторов ингредиентов")
     private List<String> getIngredientsIds() {
         Response response = IngredientsSteps.sendGetRequestIngredients();
 
@@ -72,8 +87,6 @@ public class CreateOrderTests {
     @DisplayName("Создание заказа с авторизацией")
     @Description("Проверка создания заказа с авторизацией и ингредиентами")
     public void createOrderWithAuthorizationAndIngredients() {
-
-        createAuthorizedUser();
 
         List<String> ingredientsIds = getIngredientsIds();
 
@@ -115,8 +128,6 @@ public class CreateOrderTests {
     @Description("Проверка невозможности создания заказа без ингредиентов")
     public void createOrderWithoutIngredients() {
 
-        createAuthorizedUser();
-
         Order order = new Order(new ArrayList<>());
 
         Response response = OrderSteps.sendPostRequestOrder(
@@ -135,8 +146,6 @@ public class CreateOrderTests {
     @DisplayName("Создание заказа с неверным хешем ингредиента")
     @Description("Проверка невозможности создания заказа с неверным хешем ингредиента")
     public void createOrderWithInvalidIngredientHash() {
-
-        createAuthorizedUser();
 
         List<String> ingredientsIds = new ArrayList<>();
         ingredientsIds.add("invalid-ingredient-id");
